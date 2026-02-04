@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Общие заметки</title>
+    <style>
+        body { font-family: sans-serif; max-width: 800px; margin: 40px auto; line-height: 1.6; color: #333; }
+        .form-box { background: #f4f4f4; padding: 20px; border-radius: 8px; margin-bottom: 30px; }
+        input, textarea { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; }
+        .note-card { border-bottom: 1px solid #eee; padding: 15px 0; }
+        a { color: #007bff; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <h1>📝 Общие заметки</h1>
+    
+    <div class="form-box">
+        <h3>Создать новую заметку</h3>
+        <form method="post">
+            {% csrf_token %}
+            <input type="text" name="title" placeholder="Заголовок" required>
+            <textarea name="content" rows="4" placeholder="Текст заметки..." required></textarea>
+            <button type="submit">Добавить</button>
+        </form>
+    </div>
+
+    <h2>Все записи:</h2>
+    {% for note in notes %}
+    <div class="note-card">
+        <h3><a href="{% url 'note_detail' note.pk %}">{{ note.title }}</a></h3>
+        <p>{{ note.content|truncatechars:100 }}</p>
+        <small>Обновлено: {{ note.updated_at|date:"d.m.Y H:i" }}</small>
+    </div>
+    {% empty %}
+    <p>Заметок пока нет. Станьте первым!</p>
+    {% endfor %}
+</body>
+</html>

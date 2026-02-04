@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ note.title }}</title>
+    <style>
+        body { font-family: sans-serif; max-width: 1000px; margin: 40px auto; display: flex; gap: 40px; }
+        .content { flex: 2; }
+        .sidebar { flex: 1; background: #fafafa; padding: 20px; border-radius: 8px; border: 1px solid #eee; }
+        textarea { width: 100%; padding: 10px; border-radius: 4px; border: 1px solid #ccc; box-sizing: border-box; }
+        .comment { background: #f9f9f9; padding: 10px; margin: 10px 0; border-radius: 4px; border-left: 3px solid #007bff; }
+        .version-link { display: block; padding: 5px 0; border-bottom: 1px dashed #ccc; font-size: 0.9em; text-decoration: none; color: #555; }
+        .version-link:hover { color: orange; }
+    </style>
+</head>
+<body>
+    <div class="content">
+        <a href="{% url 'note_list' %}">← К списку всех заметок</a>
+        <hr>
+        
+        <h2>Редактировать</h2>
+        <form method="post">
+            {% csrf_token %}
+            <input type="text" name="edit_title" value="{{ note.title }}" style="width:100%; font-size: 1.5em; margin-bottom: 10px;">
+            <textarea name="edit_content" rows="12">{{ note.content }}</textarea>
+            <button type="submit" style="margin-top:10px; background: #007bff; color:white; border:none; padding:10px 20px; cursor:pointer;">Сохранить изменения</button>
+        </form>
+
+        <hr>
+        <h3>Комментарии</h3>
+        <form method="post">
+            {% csrf_token %}
+            <textarea name="comment_text" rows="2" placeholder="Ваш комментарий..." required></textarea>
+            <button type="submit" style="margin-top:5px;">Отправить</button>
+        </form>
+
+        {% for comment in note.comments.all %}
+        <div class="comment">
+            <p>{{ comment.text }}</p>
+            <small>{{ comment.created_at|date:"H:i, d.m.Y" }}</small>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="sidebar">
+        <h3>🕰 История версий</h3>
+        {% for version in note.versions.all %}
+        <div style="margin-bottom: 15px;">
+            <small>{{ version.created_at|date:"d.m H:i:s" }}</small>
+            <p style="margin: 0; color: #666;">{{ version.content|truncatechars:40 }}</p>
+            <a href="{% url 'rollback' note.pk version.pk %}" style="color: orange; font-weight: bold;">[Откатить сюда]</a>
+        </div>
+        {% empty %}
+        <p>Версий пока нет.</p>
+        {% endfor %}
+    </div>
+</body>
+</html>
